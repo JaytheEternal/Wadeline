@@ -98,8 +98,8 @@ The [first test](first-test/README.md) used ten claims whose answers somebody el
 ## Borrowed
 
 - **From Team Sylas's claim-checker:** the idea of a tool that checks claims, and the team's wish that such a tool states its own limits.
-- **From Team Sylas's [Oracle](https://github.com/teamsylas-local/Oracle):** the rule that nobody is scored, whether author, reviewer or model.
-  - **What we changed:** Wadeline also gives no overall score for a report. One number would hide the claims that couldn't be checked.
+- **From Team Sylas's [Oracle](https://github.com/teamsylas-local/oracle), Apache 2.0:** its tests check the tool and score nobody, and its report gives no overall verdict.
+  - **What we changed:** Wadeline's exit code says whether any claim was contradicted or couldn't be checked. Oracle's never does. Wadeline is meant to be run again whenever a repository changes, often by a script that nobody is watching. The exit code lets that script stop when a report no longer matches its files, and keeps "couldn't check" from passing as a yes.
 
 No code, claims, test cases or text were taken from claim-checker, and its code and README were not read while Wadeline was written.
 
