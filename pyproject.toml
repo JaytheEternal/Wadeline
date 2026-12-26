@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wadeline"
+description = "Check written claims about any git repository against its files at one commit"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Jay the Eternal" }]
+dynamic = ["version"]
+
+[project.scripts]
+wadeline = "wadeline:main"
+
+[tool.setuptools]
+py-modules = ["wadeline"]
+
+[tool.setuptools.dynamic]
+version = { attr = "wadeline.__version__" }

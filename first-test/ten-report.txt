@@ -1,0 +1,230 @@
+Wadeline 0.1.0, commit f4202c2cc64577e03ddf1a9dcd937a0a08ea3bd3
+Report: ten-claims.md. Changes that aren't committed are not seen.
+
+SUPPORTED  [1-450k]
+  sentence: "After that the counts match the 450k run to 0.1% (g1 end of day 1: 110,628 at 450k vs 110,489 at 2M)."
+  check:    a is 110628
+  answer:   it works out to 110,628
+  found:    a = 110,628 (runs/bp-detect/A/A_INV_1.csv line 26)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [1-2M]
+  sentence: "After that the counts match the 450k run to 0.1% (g1 end of day 1: 110,628 at 450k vs 110,489 at 2M)."
+  check:    b is 110489
+  answer:   it works out to 110,489
+  found:    b = 110,489 (runs/bp-detect-2m/A/A_INV_1.csv line 26)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [1-match]
+  sentence: "After that the counts match the 450k run to 0.1% (g1 end of day 1: 110,628 at 450k vs 110,489 at 2M)."
+  check:    (a / b - 1) * 100 is 0.1 (give or take 0.05)
+  answer:   it works out to about 0.125804
+  found:    a = 110,628 (runs/bp-detect/A/A_INV_1.csv line 26)
+  found:    b = 110,489 (runs/bp-detect-2m/A/A_INV_1.csv line 26)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [2-day13]
+  sentence: "Specialist s7 was still falling (2.0 % on day 13, 1.7 % on day 16)."
+  check:    (low + land) / n * 100 is 2.0 (give or take 0.05)
+  answer:   it works out to about 2.01856
+  found:    low = 1,344 (runs/tr1/sham-spec-s7-days.csv line 15)
+  found:    land = 5,946 (runs/tr1/sham-spec-s7-days.csv line 15)
+  found:    n = 361,148 (runs/tr1/sham-spec-s7-days.csv line 15)
+  reader:   nobody has compared the sentence with the check yet
+
+CONTRADICTED  [2-day16]
+  sentence: "Specialist s7 was still falling (2.0 % on day 13, 1.7 % on day 16)."
+  check:    (low + land) / n * 100 is 1.7 (give or take 0.05)
+  answer:   it works out to about 1.31028
+  found:    low = 915 (runs/tr1/sham-spec-s7-days.csv line 18)
+  found:    land = 3,921 (runs/tr1/sham-spec-s7-days.csv line 18)
+  found:    n = 369,082 (runs/tr1/sham-spec-s7-days.csv line 18)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [3-steady]
+  sentence: "With damping 0.9 a push that never turns builds up 10 x its size in speed, a fresh one 2.294 x (rms), so A pays far more for moving than B at the same push size."
+  check:    1 / (1 - d) is 10
+  answer:   it works out to 10
+  found:    d = 0.9 (gpu/globe_cpu.py line 40)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [3-rms-squared]
+  sentence: "With damping 0.9 a push that never turns builds up 10 x its size in speed, a fresh one 2.294 x (rms), so A pays far more for moving than B at the same push size."
+  check:    2.294 * 2.294 * (1 - d * d) is 1 (give or take 0.00044)
+  answer:   it works out to about 0.999863
+  found:    d = 0.9 (gpu/globe_cpu.py line 40)
+  note:     the number 1 isn't in the sentence
+  reader:   nobody has compared the sentence with the check yet
+
+COULDN'T CHECK  [4-quarter-day6]
+  sentence: "g3 lasts LONGER at hz 1/4 than at hz 0 on seed 8 (1,074 vs 6 at day 6; 229 vs 0 mean on day 8)."
+  check:    g3 is 1074
+  answer:   runs/bp-f3-s8/hz16384.csv isn't in the repository at this commit
+  reader:   nobody has compared the sentence with the check yet
+
+COULDN'T CHECK  [4-zero-day6]
+  sentence: "g3 lasts LONGER at hz 1/4 than at hz 0 on seed 8 (1,074 vs 6 at day 6; 229 vs 0 mean on day 8)."
+  check:    g3 is 6
+  answer:   runs/bp-f3-s8/hz0.csv isn't in the repository at this commit
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [5-impact_b0_s1]
+  sentence: "Seed 1 of each arm matched yesterday's runs to the last creature (baseline 386,741 / brains 332,751 at year end) = bit-for-bit repeatable."
+  check:    n is 386741
+  answer:   it works out to 386,741
+  found:    n = 386,741 (runs/impact_b0_s1/log.csv line 517)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [5-baseline_y1]
+  sentence: "Seed 1 of each arm matched yesterday's runs to the last creature (baseline 386,741 / brains 332,751 at year end) = bit-for-bit repeatable."
+  check:    n is 386741
+  answer:   it works out to 386,741
+  found:    n = 386,741 (runs/baseline_y1/log.csv line 517)
+  reader:   nobody has compared the sentence with the check yet
+
+CONTRADICTED  [5-impact_b1_s1]
+  sentence: "Seed 1 of each arm matched yesterday's runs to the last creature (baseline 386,741 / brains 332,751 at year end) = bit-for-bit repeatable."
+  check:    n is 332751
+  answer:   it works out to 323,751
+  found:    n = 323,751 (runs/impact_b1_s1/log.csv line 517)
+  reader:   nobody has compared the sentence with the check yet
+
+CONTRADICTED  [5-brains_S0_n5]
+  sentence: "Seed 1 of each arm matched yesterday's runs to the last creature (baseline 386,741 / brains 332,751 at year end) = bit-for-bit repeatable."
+  check:    n is 332751
+  answer:   it works out to 323,751
+  found:    n = 323,751 (runs/brains_S0_n5/log.csv line 517)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [6-day4]
+  sentence: "In the specialist starts, one-food sun eaters fell from 73 % on day 4 to 34 % on day 12, then came back to 40 % on day 16 (s1)."
+  check:    (a + b + c + e) / n * 100 is 73 (give or take 0.5)
+  answer:   it works out to about 72.9132
+  found:    a = 20,957 (runs/tr1/food-spec-s1-days.csv line 6)
+  found:    b = 104,113 (runs/tr1/food-spec-s1-days.csv line 6)
+  found:    c = 19,069 (runs/tr1/food-spec-s1-days.csv line 6)
+  found:    e = 106,334 (runs/tr1/food-spec-s1-days.csv line 6)
+  found:    n = 343,522 (runs/tr1/food-spec-s1-days.csv line 6)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [6-day12]
+  sentence: "In the specialist starts, one-food sun eaters fell from 73 % on day 4 to 34 % on day 12, then came back to 40 % on day 16 (s1)."
+  check:    (a + b + c + e) / n * 100 is 34 (give or take 0.5)
+  answer:   it works out to about 34.4457
+  found:    a = 8,473 (runs/tr1/food-spec-s1-days.csv line 14)
+  found:    b = 47,893 (runs/tr1/food-spec-s1-days.csv line 14)
+  found:    c = 9,069 (runs/tr1/food-spec-s1-days.csv line 14)
+  found:    e = 58,166 (runs/tr1/food-spec-s1-days.csv line 14)
+  found:    n = 358,829 (runs/tr1/food-spec-s1-days.csv line 14)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [6-day16]
+  sentence: "In the specialist starts, one-food sun eaters fell from 73 % on day 4 to 34 % on day 12, then came back to 40 % on day 16 (s1)."
+  check:    (a + b + c + e) / n * 100 is 40 (give or take 0.5)
+  answer:   it works out to about 40.1536
+  found:    a = 9,329 (runs/tr1/food-spec-s1-days.csv line 18)
+  found:    b = 60,451 (runs/tr1/food-spec-s1-days.csv line 18)
+  found:    c = 10,014 (runs/tr1/food-spec-s1-days.csv line 18)
+  found:    e = 66,152 (runs/tr1/food-spec-s1-days.csv line 18)
+  found:    n = 363,469 (runs/tr1/food-spec-s1-days.csv line 18)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [7-min]
+  sentence: "h = active brain units (4-32, all start at 8)."
+  check:    v is 4
+  answer:   it works out to 4
+  found:    v = 4 (gpu/brain_v2.py line 23)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [7-max]
+  sentence: "h = active brain units (4-32, all start at 8)."
+  check:    v is 32
+  answer:   it works out to 32
+  found:    v = 32 (gpu/brain_v2.py line 22)
+  reader:   nobody has compared the sentence with the check yet
+
+CONTRADICTED  [7-start]
+  sentence: "h = active brain units (4-32, all start at 8)."
+  check:    v is 8
+  answer:   it works out to 16
+  found:    v = 16 (gpu/globe_cpu.py line 69)
+  reader:   nobody has compared the sentence with the check yet
+
+COULDN'T CHECK  [8-drift-s1]
+  sentence: "Day-4 deaths per g3 match the brain push (0.099-0.103 vs 0.094-0.100); births are lower (0.064-0.070 vs 0.079-0.082)."
+  check:    d / n is at least 0.0985
+  answer:   runs/walk-s1/drift_hz4.csv isn't in the repository at this commit
+  note:     the number 0.0985 isn't in the sentence
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [9-nobrains]
+  sentence: "Per creature, births drop from 7.4% to 6.7% per 100 steps = creatures live roughly 10% longer."
+  check:    (b1 + b2 + b3) / (n1 + n2 + n3) * 100 is 7.4 (give or take 0.05)
+  answer:   it works out to about 7.40198
+  found:    b1 = 12,003,501 (runs/impact_b0_s1/log.csv, 416 of 516 rows)
+  found:    n1 = 162,166,865 (runs/impact_b0_s1/log.csv, 416 of 516 rows)
+  found:    b2 = 12,006,527 (runs/impact_b0_s2/log.csv, 416 of 516 rows)
+  found:    n2 = 162,173,033 (runs/impact_b0_s2/log.csv, 416 of 516 rows)
+  found:    b3 = 12,002,892 (runs/impact_b0_s3/log.csv, 416 of 516 rows)
+  found:    n3 = 162,191,161 (runs/impact_b0_s3/log.csv, 416 of 516 rows)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [9-brains]
+  sentence: "Per creature, births drop from 7.4% to 6.7% per 100 steps = creatures live roughly 10% longer."
+  check:    (b1 + b2 + b3) / (n1 + n2 + n3) * 100 is 6.7 (give or take 0.05)
+  answer:   it works out to about 6.68828
+  found:    b1 = 9,261,817 (runs/impact_b1_s1/log.csv, 416 of 516 rows)
+  found:    n1 = 136,085,756 (runs/impact_b1_s1/log.csv, 416 of 516 rows)
+  found:    b2 = 8,762,723 (runs/impact_b1_s2/log.csv, 416 of 516 rows)
+  found:    n2 = 140,872,463 (runs/impact_b1_s2/log.csv, 416 of 516 rows)
+  found:    b3 = 8,549,318 (runs/impact_b1_s3/log.csv, 416 of 516 rows)
+  found:    n3 = 120,361,512 (runs/impact_b1_s3/log.csv, 416 of 516 rows)
+  reader:   nobody has compared the sentence with the check yet
+
+CONTRADICTED  [9-longer]
+  sentence: "Per creature, births drop from 7.4% to 6.7% per 100 steps = creatures live roughly 10% longer."
+  check:    ((b1 + b2 + b3) / (n1 + n2 + n3) / ((p1 + p2 + p3) / (m1 + m2 + m3)) - 1) * 100 is 10 (give or take 0.5)
+  answer:   it works out to about 10.6709
+  found:    b1 = 12,003,501 (runs/impact_b0_s1/log.csv, 416 of 516 rows)
+  found:    n1 = 162,166,865 (runs/impact_b0_s1/log.csv, 416 of 516 rows)
+  found:    b2 = 12,006,527 (runs/impact_b0_s2/log.csv, 416 of 516 rows)
+  found:    n2 = 162,173,033 (runs/impact_b0_s2/log.csv, 416 of 516 rows)
+  found:    b3 = 12,002,892 (runs/impact_b0_s3/log.csv, 416 of 516 rows)
+  found:    n3 = 162,191,161 (runs/impact_b0_s3/log.csv, 416 of 516 rows)
+  found:    p1 = 9,261,817 (runs/impact_b1_s1/log.csv, 416 of 516 rows)
+  found:    m1 = 136,085,756 (runs/impact_b1_s1/log.csv, 416 of 516 rows)
+  found:    p2 = 8,762,723 (runs/impact_b1_s2/log.csv, 416 of 516 rows)
+  found:    m2 = 140,872,463 (runs/impact_b1_s2/log.csv, 416 of 516 rows)
+  found:    p3 = 8,549,318 (runs/impact_b1_s3/log.csv, 416 of 516 rows)
+  found:    m3 = 120,361,512 (runs/impact_b1_s3/log.csv, 416 of 516 rows)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [10-spread]
+  sentence: "Today's brains add their memory signals with a fixed wiring scale (weights -127..127, sums divided by 2^9), so the memory loop's gain is ~73.6 x sqrt(H) / 512."
+  check:    v is 73.6 (give or take 0.05)
+  answer:   it works out to about 73.6116
+  found:    v = about 73.6116 (gpu/brain.py line 31)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [10-top]
+  sentence: "Today's brains add their memory signals with a fixed wiring scale (weights -127..127, sums divided by 2^9), so the memory loop's gain is ~73.6 x sqrt(H) / 512."
+  check:    (v - 1) / 2 is 127
+  answer:   it works out to 127
+  found:    v = 255 (gpu/brain.py line 129)
+  reader:   nobody has compared the sentence with the check yet
+
+SUPPORTED  [10-shift]
+  sentence: "Today's brains add their memory signals with a fixed wiring scale (weights -127..127, sums divided by 2^9), so the memory loop's gain is ~73.6 x sqrt(H) / 512."
+  check:    v is 9
+  answer:   it works out to 9
+  found:    v = 9 (gpu/brain.py line 15)
+  reader:   nobody has compared the sentence with the check yet
+
+Numbers in the report: 23 with a check, 54 without.
+
+What this report can't tell you:
+- Whether a check means the same as its sentence. A person has to read both.
+- Anything about sentences with no check. "wadeline scan" lists the numbers nobody checked;
+  claims without a number are not found at all.
+- What the code does when it runs. A number found in code may not be used.
+- Whether the saved results are right, or why something happened.

@@ -1,0 +1,260 @@
+report = "ten-claims.md"
+written_by = "Claude-Heron"
+
+[[claim]]
+id = "1-450k"
+sentence = '''After that the counts match the 450k run to 0.1% (g1 end of day 1: 110,628 at 450k vs 110,489 at 2M).'''
+work_out = "a"
+is = 110628
+[claim.values]
+a = { file = "runs/bp-detect/A/A_INV_1.csv", column = "n_g1", take = "first", where = ["t = 21496"] }
+
+[[claim]]
+id = "1-2M"
+sentence = '''After that the counts match the 450k run to 0.1% (g1 end of day 1: 110,628 at 450k vs 110,489 at 2M).'''
+work_out = "b"
+is = 110489
+[claim.values]
+b = { file = "runs/bp-detect-2m/A/A_INV_1.csv", column = "n_g1", take = "first", where = ["t = 21496"] }
+
+[[claim]]
+id = "1-match"
+sentence = '''After that the counts match the 450k run to 0.1% (g1 end of day 1: 110,628 at 450k vs 110,489 at 2M).'''
+work_out = "(a / b - 1) * 100"
+is = 0.1
+within = 0.05
+[claim.values]
+a = { file = "runs/bp-detect/A/A_INV_1.csv", column = "n_g1", take = "first", where = ["t = 21496"] }
+b = { file = "runs/bp-detect-2m/A/A_INV_1.csv", column = "n_g1", take = "first", where = ["t = 21496"] }
+
+[[claim]]
+id = "2-day13"
+sentence = '''Specialist s7 was still falling (2.0 % on day 13, 1.7 % on day 16).'''
+work_out = "(low + land) / n * 100"
+is = 2.0
+within = 0.05
+[claim.values]
+low = { file = "runs/tr1/sham-spec-s7-days.csv", column = "n_waste_low", take = "first", where = ["day = 13"] }
+land = { file = "runs/tr1/sham-spec-s7-days.csv", column = "n_waste_land", take = "first", where = ["day = 13"] }
+n = { file = "runs/tr1/sham-spec-s7-days.csv", column = "n", take = "first", where = ["day = 13"] }
+
+[[claim]]
+id = "2-day16"
+sentence = '''Specialist s7 was still falling (2.0 % on day 13, 1.7 % on day 16).'''
+work_out = "(low + land) / n * 100"
+is = 1.7
+within = 0.05
+[claim.values]
+low = { file = "runs/tr1/sham-spec-s7-days.csv", column = "n_waste_low", take = "first", where = ["day = 16"] }
+land = { file = "runs/tr1/sham-spec-s7-days.csv", column = "n_waste_land", take = "first", where = ["day = 16"] }
+n = { file = "runs/tr1/sham-spec-s7-days.csv", column = "n", take = "first", where = ["day = 16"] }
+
+[[claim]]
+id = "3-steady"
+sentence = '''With damping 0.9 a push that never turns builds up 10 x its size in speed, a fresh one 2.294 x (rms), so A pays far more for moving than B at the same push size.'''
+work_out = "1 / (1 - d)"
+is = 10
+[claim.values]
+d = { file = "gpu/globe_cpu.py", find = 'v_damp: float = {number}' }
+
+[[claim]]
+id = "3-rms-squared"
+sentence = '''With damping 0.9 a push that never turns builds up 10 x its size in speed, a fresh one 2.294 x (rms), so A pays far more for moving than B at the same push size.'''
+work_out = "2.294 * 2.294 * (1 - d * d)"
+is = 1
+within = 0.00044
+[claim.values]
+d = { file = "gpu/globe_cpu.py", find = 'v_damp: float = {number}' }
+
+[[claim]]
+id = "4-quarter-day6"
+sentence = '''g3 lasts LONGER at hz 1/4 than at hz 0 on seed 8 (1,074 vs 6 at day 6; 229 vs 0 mean on day 8).'''
+work_out = "g3"
+is = 1074
+[claim.values]
+g3 = { file = "runs/bp-f3-s8/hz16384.csv", column = "n_g3", take = "last" }
+
+[[claim]]
+id = "4-zero-day6"
+sentence = '''g3 lasts LONGER at hz 1/4 than at hz 0 on seed 8 (1,074 vs 6 at day 6; 229 vs 0 mean on day 8).'''
+work_out = "g3"
+is = 6
+[claim.values]
+g3 = { file = "runs/bp-f3-s8/hz0.csv", column = "n_g3", take = "last" }
+
+[[claim]]
+id = "5-impact_b0_s1"
+sentence = '''Seed 1 of each arm matched yesterday's runs to the last creature (baseline 386,741 / brains 332,751 at year end) = bit-for-bit repeatable.'''
+work_out = "n"
+is = 386741
+[claim.values]
+n = { file = "runs/impact_b0_s1/log.csv", column = "n_alive", take = "first", where = ["t = 51600"] }
+
+[[claim]]
+id = "5-baseline_y1"
+sentence = '''Seed 1 of each arm matched yesterday's runs to the last creature (baseline 386,741 / brains 332,751 at year end) = bit-for-bit repeatable.'''
+work_out = "n"
+is = 386741
+[claim.values]
+n = { file = "runs/baseline_y1/log.csv", column = "n_alive", take = "first", where = ["t = 51600"] }
+
+[[claim]]
+id = "5-impact_b1_s1"
+sentence = '''Seed 1 of each arm matched yesterday's runs to the last creature (baseline 386,741 / brains 332,751 at year end) = bit-for-bit repeatable.'''
+work_out = "n"
+is = 332751
+[claim.values]
+n = { file = "runs/impact_b1_s1/log.csv", column = "n_alive", take = "first", where = ["t = 51600"] }
+
+[[claim]]
+id = "5-brains_S0_n5"
+sentence = '''Seed 1 of each arm matched yesterday's runs to the last creature (baseline 386,741 / brains 332,751 at year end) = bit-for-bit repeatable.'''
+work_out = "n"
+is = 332751
+[claim.values]
+n = { file = "runs/brains_S0_n5/log.csv", column = "n_alive", take = "first", where = ["t = 51600"] }
+
+[[claim]]
+id = "6-day4"
+sentence = '''In the specialist starts, one-food sun eaters fell from 73 % on day 4 to 34 % on day 12, then came back to 40 % on day 16 (s1).'''
+work_out = "(a + b + c + e) / n * 100"
+is = 73
+within = 0.5
+[claim.values]
+a = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun0_low", take = "first", where = ["day = 4"] }
+b = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun0_land", take = "first", where = ["day = 4"] }
+c = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun2_low", take = "first", where = ["day = 4"] }
+e = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun2_land", take = "first", where = ["day = 4"] }
+n = { file = "runs/tr1/food-spec-s1-days.csv", column = "n", take = "first", where = ["day = 4"] }
+
+[[claim]]
+id = "6-day12"
+sentence = '''In the specialist starts, one-food sun eaters fell from 73 % on day 4 to 34 % on day 12, then came back to 40 % on day 16 (s1).'''
+work_out = "(a + b + c + e) / n * 100"
+is = 34
+within = 0.5
+[claim.values]
+a = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun0_low", take = "first", where = ["day = 12"] }
+b = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun0_land", take = "first", where = ["day = 12"] }
+c = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun2_low", take = "first", where = ["day = 12"] }
+e = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun2_land", take = "first", where = ["day = 12"] }
+n = { file = "runs/tr1/food-spec-s1-days.csv", column = "n", take = "first", where = ["day = 12"] }
+
+[[claim]]
+id = "6-day16"
+sentence = '''In the specialist starts, one-food sun eaters fell from 73 % on day 4 to 34 % on day 12, then came back to 40 % on day 16 (s1).'''
+work_out = "(a + b + c + e) / n * 100"
+is = 40
+within = 0.5
+[claim.values]
+a = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun0_low", take = "first", where = ["day = 16"] }
+b = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun0_land", take = "first", where = ["day = 16"] }
+c = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun2_low", take = "first", where = ["day = 16"] }
+e = { file = "runs/tr1/food-spec-s1-days.csv", column = "n_sun2_land", take = "first", where = ["day = 16"] }
+n = { file = "runs/tr1/food-spec-s1-days.csv", column = "n", take = "first", where = ["day = 16"] }
+
+[[claim]]
+id = "7-min"
+sentence = '''h = active brain units (4-32, all start at 8).'''
+work_out = "v"
+is = 4
+[claim.values]
+v = { file = "gpu/brain_v2.py", find = 'HMIN = {number}' }
+
+[[claim]]
+id = "7-max"
+sentence = '''h = active brain units (4-32, all start at 8).'''
+work_out = "v"
+is = 32
+[claim.values]
+v = { file = "gpu/brain_v2.py", find = 'HMAX = {number}' }
+
+[[claim]]
+id = "7-start"
+sentence = '''h = active brain units (4-32, all start at 8).'''
+work_out = "v"
+is = 8
+[claim.values]
+v = { file = "gpu/globe_cpu.py", find = 'brain_h0: int = {number}' }
+
+[[claim]]
+id = "8-drift-s1"
+sentence = '''Day-4 deaths per g3 match the brain push (0.099-0.103 vs 0.094-0.100); births are lower (0.064-0.070 vs 0.079-0.082).'''
+work_out = "d / n"
+at_least = 0.0985
+[claim.values]
+d = { file = "runs/walk-s1/drift_hz4.csv", column = "deaths_g3", take = "last" }
+n = { file = "runs/walk-s1/drift_hz4.csv", column = "n_g3", take = "last" }
+
+[[claim]]
+id = "9-nobrains"
+sentence = '''Per creature, births drop from 7.4% to 6.7% per 100 steps = creatures live roughly 10% longer.'''
+work_out = "(b1 + b2 + b3) / (n1 + n2 + n3) * 100"
+is = 7.4
+within = 0.05
+[claim.values]
+b1 = { file = "runs/impact_b0_s1/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+n1 = { file = "runs/impact_b0_s1/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+b2 = { file = "runs/impact_b0_s2/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+n2 = { file = "runs/impact_b0_s2/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+b3 = { file = "runs/impact_b0_s3/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+n3 = { file = "runs/impact_b0_s3/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+
+[[claim]]
+id = "9-brains"
+sentence = '''Per creature, births drop from 7.4% to 6.7% per 100 steps = creatures live roughly 10% longer.'''
+work_out = "(b1 + b2 + b3) / (n1 + n2 + n3) * 100"
+is = 6.7
+within = 0.05
+[claim.values]
+b1 = { file = "runs/impact_b1_s1/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+n1 = { file = "runs/impact_b1_s1/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+b2 = { file = "runs/impact_b1_s2/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+n2 = { file = "runs/impact_b1_s2/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+b3 = { file = "runs/impact_b1_s3/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+n3 = { file = "runs/impact_b1_s3/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+
+[[claim]]
+id = "9-longer"
+sentence = '''Per creature, births drop from 7.4% to 6.7% per 100 steps = creatures live roughly 10% longer.'''
+work_out = "((b1 + b2 + b3) / (n1 + n2 + n3) / ((p1 + p2 + p3) / (m1 + m2 + m3)) - 1) * 100"
+is = 10
+within = 0.5
+[claim.values]
+b1 = { file = "runs/impact_b0_s1/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+n1 = { file = "runs/impact_b0_s1/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+b2 = { file = "runs/impact_b0_s2/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+n2 = { file = "runs/impact_b0_s2/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+b3 = { file = "runs/impact_b0_s3/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+n3 = { file = "runs/impact_b0_s3/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+p1 = { file = "runs/impact_b1_s1/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+m1 = { file = "runs/impact_b1_s1/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+p2 = { file = "runs/impact_b1_s2/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+m2 = { file = "runs/impact_b1_s2/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+p3 = { file = "runs/impact_b1_s3/log.csv", column = "births", take = "total", where = ["t > 10000"] }
+m3 = { file = "runs/impact_b1_s3/log.csv", column = "n_alive", take = "total", where = ["t > 10000"] }
+
+[[claim]]
+id = "10-spread"
+sentence = '''Today's brains add their memory signals with a fixed wiring scale (weights -127..127, sums divided by 2^9), so the memory loop's gain is ~73.6 x sqrt(H) / 512.'''
+work_out = "v"
+is = 73.6
+within = 0.05
+[claim.values]
+v = { file = "gpu/brain.py", find = '# {number} = spread of uniform -127..127' }
+
+[[claim]]
+id = "10-top"
+sentence = '''Today's brains add their memory signals with a fixed wiring scale (weights -127..127, sums divided by 2^9), so the memory loop's gain is ~73.6 x sqrt(H) / 512.'''
+work_out = "(v - 1) / 2"
+is = 127
+[claim.values]
+v = { file = "gpu/brain.py", find = '(h % np.uint64({number})).astype(np.int64) - 127' }
+
+[[claim]]
+id = "10-shift"
+sentence = '''Today's brains add their memory signals with a fixed wiring scale (weights -127..127, sums divided by 2^9), so the memory loop's gain is ~73.6 x sqrt(H) / 512.'''
+work_out = "v"
+is = 9
+[claim.values]
+v = { file = "gpu/brain.py", find = 'SHIFT = {number}' }

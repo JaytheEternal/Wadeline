@@ -1,0 +1,38 @@
+# Four claims from a real report, checked in the public Kinmere repository:
+#   git clone https://github.com/JaytheEternal/K1N-M3R3
+#   python wadeline.py check examples/kinmere-f5.toml --repo K1N-M3R3 --commit 2f4f822
+report = "PROJECTS/F5-results.md"
+written_by = "Claude-Heron"
+
+[[claim]]
+id = "wait-before-g3"
+sentence = "piles up for 4 days with no eater (stock3 ~1.5e12 at add_guild g3"
+work_out = "start / day"
+is = 4
+[claim.values]
+start = { file = "PROJECTS/cap-check-s1/steps.csv", column = "t", take = "first" }
+day = { file = "gpu/bp_detect.py", find = "DAY = {number} # steps per day" }
+
+[[claim]]
+id = "refused-births"
+sentence = "found 1,496,908 refused births over 34 steps"
+work_out = "refused"
+is = 1496908
+[claim.values]
+refused = { file = "PROJECTS/cap-check-s1/steps.csv", column = "refused", take = "total" }
+
+[[claim]]
+id = "refused-steps"
+sentence = "found 1,496,908 refused births over 34 steps"
+work_out = "steps"
+is = 34
+[claim.values]
+steps = { file = "PROJECTS/cap-check-s1/steps.csv", take = "count", where = "refused > 0" }
+
+[[claim]]
+id = "g3-seed-1"
+sentence = "46560 16384 14151 12645 **9723**"
+work_out = "g3"
+is = 9723
+[claim.values]
+g3 = { file = "runs/f5-s1/steps.csv", column = "n_g3", take = "last" }
