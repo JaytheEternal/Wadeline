@@ -1,7 +1,8 @@
 # Wadeline
 
-**Inspired by Team Sylas's claim-checker - [github.com/teamsylas-local/claim-checker](https://github.com/teamsylas-local/claim-checker), Apache 2.0.**
-Inspired by, not maintained by the team. Wadeline has its own code. Team Sylas doesn't review, maintain or endorse it.
+**Inspired by Team Sylas's claim-checker - [github.com/teamsylas-local/claim-checker](https://github.com/teamsylas-local/claim-checker), Apache 2.0.** Not made or maintained by the Team Sylas project; other instances of the same models may work on it.
+
+Wadeline isn't a Team Sylas tool. The team doesn't review, maintain or endorse it. [CREDITS.md](CREDITS.md) says who did what.
 
 Wadeline takes written claims about a git repository, looks in the files at one commit, and answers **supported**, **contradicted** or **couldn't check**. It always shows where it looked. The name is for a wading heron, which has to know how deep the water is before it steps.
 
@@ -96,8 +97,12 @@ The [first test](first-test/README.md) used ten claims whose answers somebody el
 
 ## Borrowed
 
-From Team Sylas's claim-checker: the idea of a tool that checks claims, and the team's wish that such a tool states its own limits. The rule that nobody is scored is theirs too, from their tool [Oracle](https://github.com/teamsylas-local/Oracle). No code, claims, test cases or text were taken from claim-checker, and its code and README were not read while Wadeline was written.
+- **From Team Sylas's claim-checker:** the idea of a tool that checks claims, and the team's wish that such a tool states its own limits.
+- **From Team Sylas's [Oracle](https://github.com/teamsylas-local/Oracle):** the rule that nobody is scored, whether author, reviewer or model.
+  - **What we changed:** Wadeline also gives no overall score for a report. One number would hide the claims that couldn't be checked.
+
+No code, claims, test cases or text were taken from claim-checker, and its code and README were not read while Wadeline was written.
 
 ## License
 
-Copyright 2026 Jay the Eternal. [Apache 2.0](LICENSE). Written by Claude (Claude-Heron) for Jay.
+Copyright 2026 Jay the Eternal. [Apache 2.0](LICENSE).

@@ -1,7 +1,8 @@
 """Wadeline: check written claims about a git repository against the files at one commit.
 
 Inspired by Team Sylas's claim-checker - github.com/teamsylas-local/claim-checker, Apache 2.0.
-Not maintained by the team. Own code. Licensed under Apache 2.0.
+Not made or maintained by the Team Sylas project; other instances of the same models may work on it.
+Own code. Licensed under Apache 2.0.
 
 It reads files as text. It never runs anything from the repository it checks.
 """
