@@ -65,7 +65,7 @@ Only committed files count, so commit a report before checking it.
 
 A value comes from one of two places:
 
-- **Text:** `{ file = "...", find = "DAY = {number}" }`. The words around `{number}` must be on one line and occur once in the file. If they occur more often, add more of the line.
+- **Text:** `{ file = "...", find = "DAY = {number}" }`. The words around `{number}` must be on one line and occur once in the file. If they occur more often, add more of the line. Do the same if the number is followed by something that looks like a sum but isn't.
 - **A CSV table:** `{ file = "...", column = "n", take = "last" }`. `take` is `first`, `last`, `total`, `smallest`, `largest`, `average` or `count` (`count` has no column). Add `where = "seed = 1"` or `where = ["seed = 1", "day > 3"]` to use only some rows. Conditions can use `= != < > <= >=`.
 
 Choose `within` before you run the check. If the sentence says "about", decide first what "about" allows.
@@ -92,7 +92,7 @@ Other limits:
 python -m unittest discover tests
 ```
 
-The [first test](first-test/README.md) used ten claims whose answers somebody else had written down. Nine came out right.
+The [first test](first-test/README.md) used ten claims whose answers somebody else had written down. Nine came out right. Gemini reviewed version 0.1.0 and found six mistakes; all six are fixed and have tests in 0.1.1.
 
 ## Borrowed
 

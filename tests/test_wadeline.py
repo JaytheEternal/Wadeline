@@ -13,9 +13,10 @@ FILES = {
     "report.md": "# Report\n\nThe wait was 4 days, or 8 in\nall. We lost 84% of 1,200 births on 2026-12-26.\n"
                  "Range 28.4-29.3%, 5.4k left, 3/4 seeds, two runs of BP-1 at 9414f29.\nSame line. Same line.\n",
     "sim.py": "DAY = 4300   # steps per day\nif short:\n    DAY = 4 * EVERY\nCAP = 1_000\nBIG = 1,500\n"
-              "NEG = -7\nHALF = 12 // 2\nTODAY = 9\nMAX = 2 * EVERY\nLOW = 3  # MIN = 3\n",
+              "NEG = -7\nHALF = 12 // 2\nTODAY = 9\nSLOW = 5 ms\nMAX = 2 * EVERY\nLOW = 3  # MIN = 3\n",
     "t.csv": "t,seed,n,name\n34400,1,10,a\n34401,1,20,b\n34402,2,60,a\n",
     "bad.csv": "t,n\n1,\n2,x\n",
+    "na.csv": "seed,n\n1,10\nNA,20\n",
     "ragged.csv": "t,n\n1,2,3\n",
     "twice.csv": "n,n\n1,2\n",
     "t.tsv": "a\tb\n1\t2\n",
@@ -136,13 +137,28 @@ class CouldntCheck(Base):
 
     def test_find(self):
         for find, why in (("DAY = {number}", "2 times (lines 1, 3)"), ("NOPE = {number}", "isn't in"),
-                          ("CAP = {number}", "isn't in"), ("HALF = {number}", None), ("AY = {number}", "isn't in"),
-                          ("MAX = {number}", "longer sum")):
-            text = 'v = { file = "sim.py", find = "%s" }' % find
-            if why:
-                self.no(why, text)
+                          ("CAP = {number}", "isn't in"), ("HALF = {number}", "longer sum"), ("AY = {number}", "isn't in"),
+                          ("MAX = {number}", "longer sum"), ("BIG = {number} m", "isn't in"),
+                          ("SLOW = {number} m", "isn't in"), ("DAY = {number} # step", "isn't in")):
+            self.no(why, 'v = { file = "sim.py", find = "%s" }' % find)
+        self.answer(w.SUPPORTED, 'v = { file = "sim.py", find = "SLOW = {number} ms" }', rule="is = 5")
+        self.answer(w.SUPPORTED, 'v = { file = "sim.py", find = "DAY = {number} # steps per day" }', rule="is = 4300")
         self.answer(w.SUPPORTED, 'v = { file = "sim.py", find = "BIG = {number}" }', rule="is = 1500")
         self.answer(w.SUPPORTED, 'v = { file = "sim.py", find = "NEG = {number}" }', rule="is = -7")
+
+    def test_sums_after_the_number(self):
+        for tail in ("% 5", "%5", "- -2", "- .5", "-2", "- x", "+ 1", "* 2", "** 2", "/ 2", "// 2", "<< 3", ">> 1",
+                     "| 1", "& 1", "^ 1", "@ m", "if x else 9", "or 3", "? 1 : 2"):
+            with self.assertRaises(w.CantCheck, msg=tail):
+                w.find_number("N = 12 %s\n" % tail, "N = {number}", "f")
+        for tail in ("", ";", ",", ")", "%", " %", "  # note", " /* note */", " days", ".", " - "):
+            self.assertEqual(w.find_number("N = 12%s\n" % tail, "N = {number}", "f")[0], 12, tail)
+        self.assertEqual(w.find_number("N = 12 // note\n", "N = {number} // note", "f")[0], 12)
+
+    def test_conditions_on_missing_numbers(self):
+        for cond in ("seed != 1", "seed = 1", "seed > 1"):
+            self.no("not a number", 'v = { file = "na.csv", take = "count", where = "%s" }' % cond)
+        self.answer(w.SUPPORTED, 'v = { file = "na.csv", take = "count", where = "seed != NA" }', rule="is = 1")
 
     def test_tables(self):
         self.no("no column", V % ("zz", "first"))
@@ -157,6 +173,16 @@ class CouldntCheck(Base):
 
     def test_sentence_changed(self):
         self.no("isn't in report.md any more", V % ("n", "first"), rule="is = 10", sentence="The wait was 5 days")
+
+    def test_sentence_is_not_part_of_a_longer_word_or_number(self):
+        for cut in ("The wait was 4 day", "he wait was 4 days", "00 births on", "lost 84% of 1", "Range 28",
+                    "4-29.3%, 5.4k left"):
+            self.no("any more", V % ("n", "first"), rule="is = 10", sentence=cut)
+        self.answer(w.SUPPORTED, V % ("n", "first"), rule="is = 10", sentence="1,200 births")
+
+    def test_sentence_found_twice(self):
+        r = self.answer(w.SUPPORTED, V % ("n", "first"), rule="is = 10", sentence="Same line.")
+        self.assertIn("the sentence is in the report 2 times", r.notes)
 
     def test_check_that_cannot_fail(self):
         self.no("can't fail", V % ("n", "first"), "v * 0 + 4")
@@ -220,6 +246,11 @@ class Scan(Base):
         got = [str(n) for _, _, n in w.numbers(FILES["report.md"])]
         self.assertEqual(got, ["4", "8", "84", "1200", "28.4", "29.3", "5400.0", "3", "4", "2"])
 
+    def test_ranges_and_words(self):
+        for text, want in (("weights -127..127", [127, 127]), ("0..127.", [0, 127]), ("v0.1.0", []),
+                           ("0.1.0", []), ("two or Three", [2, 3]), ("a file.5 b", [])):
+            self.assertEqual([int(n) for _, _, n in w.numbers(text)], want, text)
+
     def test_covered_only_by_the_matching_number(self):
         cs = w.load_claims(toml(V % ("n", "first"), sentence="The wait was 4 days, or 8 in all"))
         checked, un, dates = w.scan(FILES["report.md"], cs)
@@ -252,7 +283,10 @@ class ClaimsFile(Base):
                     toml('v = { file = "t.csv", take = "total" }'), toml('v = { file = "t.csv", take = "median" }'),
                     toml('v = { file = "t.csv" }'), toml('v = { file = "t.csv", find = "DAY" }'),
                     toml('v = { file = "t.csv", find = "{number}" }'),
-                    toml('v = { file = "t.csv", take = "count", where = "seed" }')):
+                    toml('v = { file = "t.csv", find = "DAY =\\n{number}" }'),
+                    toml('v = { file = "t.csv", take = "count", separator = ";;" }'),
+                    *(toml('v = { file = "t.csv", take = "count", where = "%s" }' % c)
+                      for c in ("seed", "seed == 1", "seed => 1", "seed =< 1", "seed <> 1", "= 1"))):
             with self.assertRaises(w.BadClaims, msg=bad):
                 w.load_claims(bad)
 

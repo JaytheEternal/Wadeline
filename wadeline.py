@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 SUPPORTED = "SUPPORTED"
 CONTRADICTED = "CONTRADICTED"
@@ -128,6 +128,10 @@ def show(x):
 
 # ---------------------------------------------------------------- reading one value
 
+SUM_GOES_ON = re.compile(r"[ \t]*(?:[*+|&^@?]|/(?!\*)|<<|>>|-[ \t]*[\w(.+-]|%[ \t]*[\w(.+-]"
+                         r"|(?:if|or|and)\b)")
+
+
 def find_number(text, pattern, path):
     """The number at {number}. The words around it must occur exactly once in the file."""
     before, after = pattern.split("{number}")
@@ -138,7 +142,7 @@ def find_number(text, pattern, path):
     left = (r"(?<!\w)" if re.match(r"\w", before) else "") + words(before)
     if not before.strip():
         left += r"(?<![\w.,])"
-    right = words(after) if after.strip() else ""
+    right = words(after) + (r"(?!\w)" if re.search(r"\w$", after) else "") if after.strip() else ""
     hits = list(re.finditer(left + "(" + NUM + r")(?!\w|[.,]\d)" + right, text))
     if not hits:
         raise CantCheck("%r isn't in %s" % (pattern, path))
@@ -147,13 +151,14 @@ def find_number(text, pattern, path):
         raise CantCheck("%r is in %s %d times (lines %s); add more of the line around it"
                         % (pattern, path, len(hits), ", ".join(map(str, lines[:5]))))
     m = hits[0]
-    if not right and re.match(r"[ \t]*(?:\*|/(?![/*])|\+|<<|>>|\||&|\^|-[ \t]*[\w(])", text[m.end():]):
-        raise CantCheck("the number at %s line %d is part of a longer sum" % (path, lines[0]))
+    if not right and SUM_GOES_ON.match(text, m.end()):
+        raise CantCheck("the number at %s line %d may be part of a longer sum; if it isn't, add the "
+                        "words after it to find" % (path, lines[0]))
     where = "%s line %d" % (path, lines[0])
     return to_number(m.group(1).replace(",", ""), where), where
 
 
-COND = re.compile(r"\s*(.+?)\s*(<=|>=|!=|=|<|>)\s*(.*?)\s*")
+COND = re.compile(r"\s*([^<>=!]*[^<>=!\s])\s*(<=|>=|!=|=|<|>)\s*((?![<>=!]).*?)\s*")
 
 
 def table_number(text, spec, path):
@@ -202,7 +207,7 @@ def table_number(text, spec, path):
 
 def holds(cell, op, want, where):
     cell = cell.strip()
-    if op in ("=", "!=") and not (PLAIN.fullmatch(cell) and PLAIN.fullmatch(want)):
+    if op in ("=", "!=") and not PLAIN.fullmatch(want):
         return (cell == want) == (op == "=")
     a, b = to_number(cell, where), to_number(want, "the condition")
     return {"=": a == b, "!=": a != b, "<": a < b, ">": a > b, "<=": a <= b, ">=": a >= b}[op]
@@ -282,6 +287,14 @@ class Claim:
 
 def squash(s):
     return " ".join(s.split())
+
+
+def sentence_pattern(sentence):
+    """The exact words, whatever the line breaks, and never cut out of a longer word or number."""
+    s = squash(sentence)
+    return re.compile((r"(?<!\w)(?<!\d[.,])" if re.match(r"\w", s) else "")
+                      + r"\s+".join(map(re.escape, s.split()))
+                      + (r"(?!\w|[.,]\d)" if re.search(r"\w$", s) else ""))
 
 
 def _keys(d, need, may, what):
@@ -365,6 +378,8 @@ def check_value(v, what):
     if "find" in v:
         if set(v) != {"file", "find"}:
             raise BadClaims("%s: use find, or column and take, not both" % what)
+        if "\n" in v["find"] or "\r" in v["find"]:
+            raise BadClaims("%s: find should be on one line" % what)
         if v["find"].count("{number}") != 1 or not v["find"].replace("{number}", "").strip():
             raise BadClaims("%s: find needs some words and {number} once" % what)
         return
@@ -418,7 +433,8 @@ def can_fail(claim, values):
     strong = []
     for name, x in values.items():
         step = abs(x) + 1
-        for wrong in (x + step, x - step, x * 2 + 1, x / 2, -x, x + step * 1000, x - step * 1000):
+        for wrong in (x + step, x - step, x * 2 + 1, x / 2, -x, x + step * 1000, x - step * 1000,
+                      x + step * 10 ** 12, x - step * 10 ** 12):
             try:
                 got = judge(claim, work_out(claim.tree, claim.sum_text, {**values, name: wrong}))
             except CantCheck:
@@ -432,8 +448,7 @@ def can_fail(claim, values):
 def check(claim, repo):
     res = Result(claim, COULDNT, "")
     try:
-        text = squash(repo.read(claim.report))
-        times = text.count(squash(claim.sentence))
+        times = len(sentence_pattern(claim.sentence).findall(repo.read(claim.report)))
         if not times:
             raise CantCheck("the sentence isn't in %s any more, or was changed" % claim.report)
         if times > 1:
@@ -481,7 +496,7 @@ def reading(claim):
 # ---------------------------------------------------------------- numbers nobody checked
 
 DATE = re.compile(r"\b\d{4}-\d\d-\d\d\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\b\d{1,2}:\d\d(?::\d\d)?\b")
-TOKEN = re.compile(r"(?<![\w.@#])(?<![A-Za-z_][-/])(?P<n>" + NUM + r")(?P<unit>[A-Za-z]{0,3})(?!\w|\.\d)|\b(?P<w>"
+TOKEN = re.compile(r"(?<![\w@#])(?<!(?<!\.)\.)(?<![A-Za-z_][-/])(?P<n>" + NUM + r")(?P<unit>[A-Za-z]{0,3})(?!\w|\.\d)|\b(?P<w>"
                    + "|".join(WORDS) + r")\b", re.I)
 SCALE = {"k": 1000, "K": 1000, "M": 10 ** 6, "B": 10 ** 9}
 
@@ -503,8 +518,8 @@ def scan(text, claims):
     """(checked, unchecked, dates): unchecked is {line number: [line, [numbers]]}."""
     covered = []
     for c in claims:
-        pattern = r"\s+".join(map(re.escape, c.sentence.split()))
-        covered += [(m.start(), m.end(), abs(c.claimed)) for m in re.finditer(pattern, text)]
+        covered += [(m.start(), m.end(), abs(c.claimed))
+                    for m in sentence_pattern(c.sentence).finditer(text)]
     lines = text.split("\n")
     checked, unchecked = 0, {}
     for start, end, n in numbers(text):
